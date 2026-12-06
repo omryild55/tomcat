@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-12-06 21:39:46",
+  "target": "d:\\Okul Projeleri\\ag_haftalik\\configs\\after",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "risk_level": "DÜŞÜK",
+  "checks": [
+    {
+      "id": "TC-01",
+      "title": "Rol ve Hesap Politikası (tomcat-users.xml)",
+      "status": "GEÇTİ",
+      "detail": "1 kullanıcı denetlendi; yalnız en az yetkili 'manager-gui' rolü ve güçlü/maskeli parola politikası geçerli.",
+      "remediation": ""
+    },
+    {
+      "id": "TC-02",
+      "title": "Manager Ağ Erişim Kısıtlaması (RemoteAddrValve)",
+      "status": "GEÇTİ",
+      "detail": "Erişim sıkı biçimde localhost ile sınırlı: allow='127\\.0\\.0\\.1|::1|0:0:0:0:0:0:0:1'",
+      "remediation": ""
+    },
+    {
+      "id": "TC-03",
+      "title": "Varsayılan Uygulamaların Kaldırılması (webapps/)",
+      "status": "GEÇTİ",
+      "detail": "examples, docs ve host-manager bulunmadı. Etkin dizinler: ROOT, manager",
+      "remediation": ""
+    },
+    {
+      "id": "TC-04",
+      "title": "Sunucu Başlığı ve Hata Sayfası Sızıntısı (server.xml)",
+      "status": "GEÇTİ",
+      "detail": "HTTP Connector server=\"\" ayarlı ve ErrorReportValve sürüm/hata gizleme etkin.",
+      "remediation": ""
+    },
+    {
+      "id": "TC-05",
+      "title": "Kaba Kuvvet Koruması (LockOutRealm)",
+      "status": "GEÇTİ",
+      "detail": "LockOutRealm etkin; ardışık hatalı parola denemelerinde hesap geçici olarak kilitlenir.",
+      "remediation": ""
+    }
+  ]
+}

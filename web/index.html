@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TomcatSec — Apache Tomcat Güvenlik Denetim Konsolu</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">TS</div>
+      <div>
+        <h1>TomcatSec — Güvenlik Denetim Konsolu</h1>
+        <p class="subtitle">Apache Tomcat Yönetim Paneli Sıkılaştırma, Log Analizi &amp; Otomatik Test Arayüzü</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="server-status" class="status-pill online">● Yerel Sunucu Aktif</span>
+      <button id="btn-export-html" class="btn btn-ghost" title="Güncel denetimi HTML olarak indir">HTML Rapor</button>
+      <button id="btn-export-json" class="btn btn-ghost" title="Güncel denetimi JSON olarak indir">JSON İndir</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="audit" role="tab">1. Güvenlik Denetimi</button>
+    <button class="tab" data-tab="diff" role="tab">2. Önce / Sonra XML &amp; Sıkılaştırma</button>
+    <button class="tab" data-tab="logs" role="tab">3. Log Analizi &amp; Sigma Kuralları</button>
+    <button class="tab" data-tab="tests" role="tab">4. Birim Testleri (Unit Tests)</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: AUDIT -->
+    <section id="tab-audit" class="tab-panel active">
+      <div class="card controls-card">
+        <div class="section-head">
+          <h2>Denetim Hedefi Seçimi</h2>
+          <span class="hint">Çevrimdışı örnek profilleri karşılaştırın veya yerel Tomcat kurulumunuzu canlı test edin.</span>
+        </div>
+
+        <div class="profile-grid">
+          <button class="profile-btn" data-mode="before">
+            <span class="profile-badge badge-fail">ÖNCE</span>
+            <strong>Zafiyetli Profil</strong>
+            <small>configs/before (0/5 beklenir)</small>
+          </button>
+          <button class="profile-btn active" data-mode="after">
+            <span class="profile-badge badge-pass">SONRA</span>
+            <strong>Sıkılaştırılmış Profil</strong>
+            <small>configs/after (5/5 beklenir)</small>
+          </button>
+          <button class="profile-btn" data-mode="custom">
+            <span class="profile-badge badge-info">CANLI</span>
+            <strong>Yerel Tomcat Kurulumu</strong>
+            <small id="local-tomcat-hint">C:\xampp\tomcat</small>
+          </button>
+        </div>
+
+        <div id="custom-options" class="custom-options hidden">
+          <div class="field">
+            <label for="input-tomcat-dir">Tomcat Kök Dizini</label>
+            <input id="input-tomcat-dir" type="text" value="C:\xampp\tomcat" />
+          </div>
+          <div class="field-row">
+            <label class="checkbox-label">
+              <input id="chk-http" type="checkbox" />
+              <span>Canlı HTTP Doğrulaması Çalıştır (TC-06: 200/403/404 &amp; Server Başlığı)</span>
+            </label>
+          </div>
+          <div id="http-fields" class="http-fields hidden">
+            <div class="field">
+              <label for="input-host">Host</label>
+              <input id="input-host" type="text" value="127.0.0.1" />
+            </div>
+            <div class="field">
+              <label for="input-port">Port</label>
+              <input id="input-port" type="number" value="8080" />
+            </div>
+            <div class="field">
+              <label for="input-lan-ip">Yerel Ağ IP (403 Testi — Opsiyonel)</label>
+              <input id="input-lan-ip" type="text" placeholder="örn. 172.24.80.1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-run-audit" class="btn btn-primary">Denetimi Çalıştır</button>
+          <span id="audit-meta" class="meta-text">Hazır</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Güvenlik Skoru</span>
+          <div class="kpi-value" id="kpi-score">—</div>
+          <div class="progress-track"><div id="kpi-bar" class="progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Genel Risk Düzeyi</span>
+          <div class="kpi-value" id="kpi-risk">—</div>
+          <span class="kpi-sub" id="kpi-failed">Kalan kontrol: —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Denetlenen Hedef</span>
+          <div class="kpi-path" id="kpi-target">—</div>
+          <span class="kpi-sub" id="kpi-time">—</span>
+        </div>
+      </div>
+
+      <div id="audit-results" class="rules-list"></div>
+    </section>
+
+    <!-- TAB 2: DIFF & HARDEN PREVIEW -->
+    <section id="tab-diff" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Önce / Sonra XML Yapılandırma Karşılaştırması</h2>
+          <div id="diff-file-tabs" class="pill-group"></div>
+        </div>
+        <div class="diff-grid">
+          <div class="code-pane pane-before">
+            <div class="pane-head">Önce — Zafiyetli Yapılandırma</div>
+            <pre id="code-before"></pre>
+          </div>
+          <div class="code-pane pane-after">
+            <div class="pane-head">Sonra — Sıkılaştırılmış Yapılandırma</div>
+            <pre id="code-after"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Otomatik Sıkılaştırma Planı (Dry-Run Önizleme)</h2>
+          <button id="btn-harden-preview" class="btn btn-primary">configs/before İçin Sıkılaştırma Planı Üret</button>
+        </div>
+        <p class="hint">Bu işlem salt-okunurdur; dosyaları değiştirmeden hangi XML/dizin adımlarının ve yedeklerin uygulanacağını gösterir.</p>
+        <div id="harden-output" class="rules-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LOGS & SIGMA -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Tomcat Erişim Logu Analizi (Saldırı Tespiti)</h2>
+          <button id="btn-analyze-logs" class="btn btn-primary">Logları Analiz Et</button>
+        </div>
+        <p class="hint">Örnek <code>data/sample_access.log</code> yüklüdür. İsterseniz kendi Tomcat <code>localhost_access_log</code> kayıtlarınızı yapıştırıp analiz edebilirsiniz.</p>
+        <textarea id="log-input" rows="8" spellcheck="false"></textarea>
+      </div>
+
+      <div class="kpi-grid kpi-4">
+        <div class="kpi-card"><span class="kpi-label">Toplam Satır</span><div class="kpi-value" id="log-total">—</div></div>
+        <div class="kpi-card"><span class="kpi-label">Tekil IP</span><div class="kpi-value" id="log-ips">—</div></div>
+        <div class="kpi-card"><span class="kpi-label">401 / 403 Sayısı</span><div class="kpi-value" id="log-40x">—</div></div>
+        <div class="kpi-card"><span class="kpi-label">Tespit Edilen Uyarı</span><div class="kpi-value" id="log-alerts-count">—</div></div>
+      </div>
+
+      <div id="log-alerts" class="rules-list"></div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Sigma Tespit Kuralları (sigma/*.yml)</h2>
+        </div>
+        <div id="sigma-rules-list" class="sigma-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: UNIT TESTS -->
+    <section id="tab-tests" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Otomatik Birim Testleri (unittest)</h2>
+          <button id="btn-run-tests" class="btn btn-primary">Tüm Birim Testlerini Çalıştır</button>
+        </div>
+        <p class="hint"><code>tests/</code> dizinindeki denetim, sıkılaştırma (geçici dizinde gerçek uygulama dahil) ve log analizi testlerini canlı çalıştırır.</p>
+        <div id="tests-summary" class="test-banner hidden"></div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Durum</th>
+              <th>Modül / Sınıf</th>
+              <th>Test Adı</th>
+              <th>Açıklama</th>
+            </tr>
+          </thead>
+          <tbody id="tests-tbody">
+            <tr><td colspan="4" class="empty-cell">Testleri başlatmak için yukarıdaki düğmeye tıklayın.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    TomcatSec v1.0 &bull; Apache Tomcat Yönetim Paneli Güvenlik Denetimi Projesi &bull; Python 3 Standart Kütüphane (Çevrimdışı Çalışır)
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

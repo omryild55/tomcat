@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tomcat-users xmlns="http://tomcat.apache.org/xml"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://tomcat.apache.org/xml tomcat-users.xsd"
+              version="1.0">
+
+  <!-- Örnek ve varsayılan hesaplar etkin değildir. Parola raporda maskelenmiştir. -->
+  <role rolename="manager-gui"/>
+  <user username="tomcat" password="[REDACTED_28_CHAR_STRONG]" roles="manager-gui"/>
+
+</tomcat-users>

@@ -1,0 +1,26 @@
+title: Apache Tomcat Yönetim Paneline Yetkisiz Ağ Arayüzünden Erişim Girişimi
+id: SIGMA-TOMCAT-002
+status: stable
+description: Localhost (127.0.0.1 / ::1) dışındaki IP adreslerinden /manager veya /host-manager yollarına yapılan ve RemoteAddrValve tarafından HTTP 403 ile engellenen istekleri tespit eder.
+author: TomcatSec Proje Ekibi
+date: 2026/12/03
+logsource:
+    category: webserver
+    product: apache_tomcat
+detection:
+    selection:
+        cs-uri-stem|startswith:
+            - '/manager'
+            - '/host-manager'
+        sc-status: 403
+    filter_loopback:
+        c-ip:
+            - '127.0.0.1'
+            - '::1'
+    condition: selection and not filter_loopback
+falsepositives:
+    - Yetkili bir yöneticinin VPN veya yerel ağ IP'si üzerinden yanlışlıkla paneli açmaya çalışması
+level: medium
+tags:
+    - attack.discovery
+    - attack.initial_access

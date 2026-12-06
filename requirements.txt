@@ -1,0 +1,6 @@
+# TomcatSec çalışma zamanı (Web Konsolu, CLI denetleyici, Log/Sigma analizi ve testler)
+# yalnızca Python 3 standart kütüphanesini kullanır — ek paket kurulumu gerekmez.
+#
+# İsteğe bağlı (yalnızca Word raporunu yeniden üretmek için):
+# python-docx>=1.1.0
+# Pillow>=10.0.0

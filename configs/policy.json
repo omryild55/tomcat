@@ -1,0 +1,27 @@
+{
+  "policy_name": "Apache Tomcat Yönetim Paneli Güvenlik Temel Çizgisi",
+  "version": "1.0",
+  "least_privilege": {
+    "allowed_roles": ["manager-gui"],
+    "forbidden_roles": ["manager-script", "manager-jmx", "admin-gui", "admin-script"],
+    "min_password_length": 12
+  },
+  "network_access": {
+    "valve": "org.apache.catalina.valves.RemoteAddrValve",
+    "allowed_patterns": ["127\\.0\\.0\\.1", "::1", "0:0:0:0:0:0:0:1"]
+  },
+  "forbidden_default_webapps": ["examples", "docs", "host-manager"],
+  "hardening": {
+    "http_server_header": "",
+    "error_report_valve": {
+      "showReport": false,
+      "showServerInfo": false
+    },
+    "brute_force_realm": "org.apache.catalina.realm.LockOutRealm"
+  },
+  "eol_notice": {
+    "observed_version": "8.5.96",
+    "eol_date": "2024-03-31",
+    "recommendation": "Desteklenen Tomcat 9.x / 10.1.x / 11.x dalına geçiş planlanmalıdır."
+  }
+}

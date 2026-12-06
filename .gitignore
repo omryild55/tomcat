@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+~$*.docx
+.DS_Store
+Thumbs.db
+.venv/
+venv/
+tomcat.txt
+tomcat-hardening-report.md

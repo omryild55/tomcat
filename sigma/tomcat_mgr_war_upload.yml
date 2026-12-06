@@ -1,0 +1,26 @@
+title: Apache Tomcat Manager Şüpheli WAR Uygulama Dağıtımı (tomcat_mgr_upload)
+id: SIGMA-TOMCAT-003
+status: stable
+description: Metasploit exploit/multi/http/tomcat_mgr_upload modülünün kullandığı /manager/text/deploy veya /manager/html/upload yollarına yapılan PUT/POST isteklerini tespit eder.
+author: TomcatSec Proje Ekibi
+date: 2026/12/03
+logsource:
+    category: webserver
+    product: apache_tomcat
+detection:
+    selection:
+        cs-method:
+            - 'PUT'
+            - 'POST'
+        cs-uri-stem|contains:
+            - '/manager/text/deploy'
+            - '/manager/html/upload'
+            - '.war'
+    condition: selection
+falsepositives:
+    - Yetkili CI/CD dağıtım hatları (yalnız iç ağ/localhost için istisna tanımlanabilir)
+level: critical
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.t1505.003

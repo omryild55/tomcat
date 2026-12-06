@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apache Tomcat Güvenlik Denetim Raporu</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; padding:32px; }
+    .wrap { max-width:980px; margin:0 auto; background:#1e293b; border:1px solid #334155; border-radius:12px; padding:28px; }
+    h1 { margin:0 0 6px; font-size:22px; color:#f8fafc; }
+    .meta { color:#94a3b8; font-size:13px; margin-bottom:20px; }
+    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+    .kpi { background:#0f172a; border:1px solid #334155; border-radius:10px; padding:16px; }
+    .kpi .lbl { font-size:12px; color:#94a3b8; text-transform:uppercase; }
+    .kpi .val { font-size:24px; font-weight:700; margin-top:6px; }
+    .low { color:#4ade80; } .med { color:#facc15; } .high { color:#f87171; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { text-align:left; padding:12px; border-bottom:1px solid #334155; vertical-align:top; }
+    th { background:#0f172a; color:#cbd5e1; font-size:12px; text-transform:uppercase; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+    .pass { background:#14532d; color:#86efac; }
+    .fail { background:#7f1d1d; color:#fca5a5; }
+    .warn { background:#713f12; color:#fde047; }
+    .rem { margin-top:6px; font-size:12.5px; color:#94a3b8; }
+    code { background:#0f172a; padding:2px 6px; border-radius:4px; color:#38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Apache Tomcat Yönetim Paneli Güvenlik Denetim Raporu</h1>
+    <div class="meta">Hedef: <code>d:\Okul Projeleri\ag_haftalik\configs\after</code> &nbsp;|&nbsp; Tarih: 2026-12-06 21:39:46</div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Güvenlik Skoru</div><div class="val">5 / 5 (%100)</div></div>
+      <div class="kpi"><div class="lbl">Kalan Kontrol</div><div class="val">0</div></div>
+      <div class="kpi"><div class="lbl">Genel Risk Düzeyi</div><div class="val low">DÜŞÜK</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Kod</th><th>Kontrol</th><th>Durum</th><th>Bulgu ve Öneri</th></tr></thead>
+      <tbody>
+            <tr>
+              <td><code>TC-01</code></td>
+              <td><strong>Rol ve Hesap Politikası (tomcat-users.xml)</strong></td>
+              <td><span class="badge pass">GEÇTİ</span></td>
+              <td>1 kullanıcı denetlendi; yalnız en az yetkili &#x27;manager-gui&#x27; rolü ve güçlü/maskeli parola politikası geçerli.</td>
+            </tr>
+            <tr>
+              <td><code>TC-02</code></td>
+              <td><strong>Manager Ağ Erişim Kısıtlaması (RemoteAddrValve)</strong></td>
+              <td><span class="badge pass">GEÇTİ</span></td>
+              <td>Erişim sıkı biçimde localhost ile sınırlı: allow=&#x27;127\.0\.0\.1|::1|0:0:0:0:0:0:0:1&#x27;</td>
+            </tr>
+            <tr>
+              <td><code>TC-03</code></td>
+              <td><strong>Varsayılan Uygulamaların Kaldırılması (webapps/)</strong></td>
+              <td><span class="badge pass">GEÇTİ</span></td>
+              <td>examples, docs ve host-manager bulunmadı. Etkin dizinler: ROOT, manager</td>
+            </tr>
+            <tr>
+              <td><code>TC-04</code></td>
+              <td><strong>Sunucu Başlığı ve Hata Sayfası Sızıntısı (server.xml)</strong></td>
+              <td><span class="badge pass">GEÇTİ</span></td>
+              <td>HTTP Connector server=&quot;&quot; ayarlı ve ErrorReportValve sürüm/hata gizleme etkin.</td>
+            </tr>
+            <tr>
+              <td><code>TC-05</code></td>
+              <td><strong>Kaba Kuvvet Koruması (LockOutRealm)</strong></td>
+              <td><span class="badge pass">GEÇTİ</span></td>
+              <td>LockOutRealm etkin; ardışık hatalı parola denemelerinde hesap geçici olarak kilitlenir.</td>
+            </tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

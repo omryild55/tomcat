@@ -1,0 +1,21 @@
+title: Apache Tomcat Manager Kaba Kuvvet (Brute-Force) Giriş Denemesi
+id: SIGMA-TOMCAT-001
+status: stable
+description: Metasploit auxiliary/scanner/http/tomcat_mgr_login gibi araçlarla /manager arayüzüne yapılan ardışık HTTP 401 başarısız giriş denemelerini tespit eder.
+author: TomcatSec Proje Ekibi
+date: 2026/12/03
+logsource:
+    category: webserver
+    product: apache_tomcat
+detection:
+    selection:
+        cs-uri-stem|startswith: '/manager'
+        sc-status: 401
+    timeframe: 1m
+    condition: selection | count() by c-ip >= 5
+falsepositives:
+    - Yöneticinin parolayı birkaç kez yanlış girmesi
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1110

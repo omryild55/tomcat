@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-12-06 21:39:46",
+  "target": "d:\\Okul Projeleri\\ag_haftalik\\configs\\before",
+  "passed": 0,
+  "failed": 5,
+  "total": 5,
+  "risk_level": "YÜKSEK",
+  "checks": [
+    {
+      "id": "TC-01",
+      "title": "Rol ve Hesap Politikası (tomcat-users.xml)",
+      "status": "KALDI",
+      "detail": "'tomcat' kullanıcısında aşırı yetkili roller var: admin-gui, manager-script; 'tomcat' kullanıcısında zayıf/varsayılan parola tespit edildi.",
+      "remediation": "manager-script/admin-gui rollerini kaldırın; yalnızca manager-gui bırakın ve güçlü (16+ karakter) parola atayın."
+    },
+    {
+      "id": "TC-02",
+      "title": "Manager Ağ Erişim Kısıtlaması (RemoteAddrValve)",
+      "status": "KALDI",
+      "detail": "Aşırı geniş allow kuralı tespit edildi: '127\\.\\d+\\.\\d+\\.\\d+|::1|0:0:0:0:0:0:0:1'",
+      "remediation": "Kuralı yalnızca 127\\.0\\.0\\.1|::1|0:0:0:0:0:0:0:1 ile daraltın."
+    },
+    {
+      "id": "TC-03",
+      "title": "Varsayılan Uygulamaların Kaldırılması (webapps/)",
+      "status": "KALDI",
+      "detail": "Gereksiz varsayılan uygulamalar hâlâ etkin: examples, docs, host-manager",
+      "remediation": "examples, docs ve host-manager klasörlerini webapps dışındaki yedek dizinine taşıyın."
+    },
+    {
+      "id": "TC-04",
+      "title": "Sunucu Başlığı ve Hata Sayfası Sızıntısı (server.xml)",
+      "status": "KALDI",
+      "detail": "Port 8080 Connector üzerinde server=\"\" başlık gizleme ayarı eksik; ErrorReportValve tanımlı değil.",
+      "remediation": "HTTP Connector'a server=\"\" ekleyin; Host içine showReport='false' showServerInfo='false' ile ErrorReportValve tanımlayın."
+    },
+    {
+      "id": "TC-05",
+      "title": "Kaba Kuvvet Koruması (LockOutRealm)",
+      "status": "KALDI",
+      "detail": "LockOutRealm tanımlı değil; tomcat_mgr_login gibi kaba kuvvet denemeleri kilitlenmez.",
+      "remediation": "UserDatabaseRealm'i org.apache.catalina.realm.LockOutRealm içine alın."
+    }
+  ]
+}
