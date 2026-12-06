@@ -12,7 +12,7 @@ Bu depo dört ana bileşenden oluşur:
 3. **Erişim Logu Analizi ve Sigma Tespit Kuralları (`src/tomcatsec/log_analyzer.py`, `sigma/`):** Tomcat erişim kayıtlarını (`localhost_access_log`) ayrıştırarak `tomcat_mgr_login` kaba kuvvet denemelerini (`SIGMA-TOMCAT-001`), yerel ağdan `403` ile engellenen yetkisiz erişimleri (`SIGMA-TOMCAT-002`) ve `tomcat_mgr_upload` WAR dağıtım girişimlerini (`SIGMA-TOMCAT-003`) tespit eder.
 4. **Canlı Web Güvenlik Denetim Konsolu (`web_app.py`, `web/`, `src/tomcatsec/tomcat_runner.py`, `start_web.bat`):** Python 3 standart kütüphanesi üzerinde sıfır dış bağımlılıkla çalışan yerel web arayüzünde (`http://127.0.0.1:8090`) tek tıkla Tomcat başlatma/durdurma, **Güvenli Ağ (`127.0.0.1` → 200 OK) ve Yasaklı Ağ (`172.x.x.x` → 403 Access Denied) yan yana canlı `<iframe>` önizleme**, etkileşimli denetim, Önce/Sonra XML karşılaştırması, log/Sigma analizi, canlı `unittest` koşumu ve HTML/JSON rapor indirme imkânı sunar.
 
-📄 **Ayrıntılı Proje Raporu:** `Apache_Tomcat_Yonetim_Paneli_Guvenlik_Raporu.docx`
+📄 **Ayrıntılı Proje Raporu:** `Tomcat_Raporu.docx`
 
 ---
 
@@ -21,8 +21,8 @@ Bu depo dört ana bileşenden oluşur:
 Yalnızca **Python 3.10+** yeterlidir; çalışma zamanı ek paket kurulumu gerektirmez. Depoda parolası maskelenmiş **Önce / Sonra** profilleri (`configs/`), örnek saldırı logu (`data/sample_access.log`) ve Sigma kuralları (`sigma/`) hazır bulunduğu için herhangi bir bilgisayarda doğrudan çalıştırılabilir.
 
 ```bash
-git clone https://github.com/omryild55/Tomcat_Yonetim_Paneli_Guvenligi.git
-cd Tomcat_Yonetim_Paneli_Guvenligi
+git clone https://github.com/omryild55/tomcat.git
+cd tomcat
 
 # 1. Seçenek (Önerilen): Web Güvenlik Denetim Konsolunu başlatma
 python web_app.py
@@ -105,7 +105,7 @@ python -m unittest discover -s tests -v
 ## Dizin Yapısı
 
 ```text
-Tomcat_Yonetim_Paneli_Guvenligi/
+tomcat/
 ├── web_app.py                                           # Web Güvenlik Denetim Konsolu başlatıcısı
 ├── start_web.bat                                        # Windows tek tıkla Web Konsolu başlatıcısı
 ├── tomcat_audit.py                                      # Komut satırı (CLI) güvenlik denetim aracı
@@ -130,7 +130,7 @@ Tomcat_Yonetim_Paneli_Guvenligi/
 ├── screenshots/                                         # Canlı doğrulama ekran görüntüleri (200 OK, 403, denetim çıktısı)
 ├── requirements.txt                                     # Bağımlılık bilgisi (çalışma zamanı: saf Python 3)
 ├── LICENSE                                              # MIT Lisansı
-└── Apache_Tomcat_Yonetim_Paneli_Guvenlik_Raporu.docx    # Tez formatında kapsamlı proje teslim raporu
+└── Tomcat_Raporu.docx                                   # Tez formatında kapsamlı proje teslim raporu
 ```
 
 ---
