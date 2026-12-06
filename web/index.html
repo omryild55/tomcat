@@ -12,11 +12,11 @@
       <div class="brand-icon" aria-hidden="true">TS</div>
       <div>
         <h1>TomcatSec — Güvenlik Denetim Konsolu</h1>
-        <p class="subtitle">Apache Tomcat Yönetim Paneli Sıkılaştırma, Log Analizi &amp; Otomatik Test Arayüzü</p>
+        <p class="subtitle">Apache Tomcat Yönetim Paneli Sıkılaştırma, Canlı Çift Ağ Testi &amp; Otomatik Denetim</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <span id="server-status" class="status-pill online">● Yerel Sunucu Aktif</span>
+      <span id="tomcat-top-pill" class="status-pill offline">● Tomcat :8080 Kontrol Ediliyor...</span>
       <button id="btn-export-html" class="btn btn-ghost" title="Güncel denetimi HTML olarak indir">HTML Rapor</button>
       <button id="btn-export-json" class="btn btn-ghost" title="Güncel denetimi JSON olarak indir">JSON İndir</button>
     </div>
@@ -24,9 +24,10 @@
 
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="audit" role="tab">1. Güvenlik Denetimi</button>
-    <button class="tab" data-tab="diff" role="tab">2. Önce / Sonra XML &amp; Sıkılaştırma</button>
-    <button class="tab" data-tab="logs" role="tab">3. Log Analizi &amp; Sigma Kuralları</button>
-    <button class="tab" data-tab="tests" role="tab">4. Birim Testleri (Unit Tests)</button>
+    <button class="tab" data-tab="live" role="tab">2. Canlı Tomcat &amp; Çift Ağ Önizleme</button>
+    <button class="tab" data-tab="diff" role="tab">3. Önce / Sonra XML &amp; Sıkılaştırma</button>
+    <button class="tab" data-tab="logs" role="tab">4. Log Analizi &amp; Sigma Kuralları</button>
+    <button class="tab" data-tab="tests" role="tab">5. Birim Testleri (Unit Tests)</button>
   </nav>
 
   <main class="container">
@@ -35,8 +36,9 @@
       <div class="card controls-card">
         <div class="section-head">
           <h2>Denetim Hedefi Seçimi</h2>
-          <span class="hint">Çevrimdışı örnek profilleri karşılaştırın veya yerel Tomcat kurulumunuzu canlı test edin.</span>
+          <button id="btn-goto-live" class="btn btn-accent-outline">Canlı Tomcat Çift Ağ Testine Geç &rarr;</button>
         </div>
+        <p class="hint">Çevrimdışı örnek profilleri karşılaştırın veya yerel Tomcat kurulumunuzu canlı HTTP kontrolleriyle test edin.</p>
 
         <div class="profile-grid">
           <button class="profile-btn" data-mode="before">
@@ -69,7 +71,7 @@
           </div>
           <div id="http-fields" class="http-fields hidden">
             <div class="field">
-              <label for="input-host">Host</label>
+              <label for="input-host">Güvenli Host</label>
               <input id="input-host" type="text" value="127.0.0.1" />
             </div>
             <div class="field">
@@ -77,8 +79,8 @@
               <input id="input-port" type="number" value="8080" />
             </div>
             <div class="field">
-              <label for="input-lan-ip">Yerel Ağ IP (403 Testi — Opsiyonel)</label>
-              <input id="input-lan-ip" type="text" placeholder="örn. 172.24.80.1" />
+              <label for="input-lan-ip">Yasaklı Yerel Ağ IP (403 Testi)</label>
+              <input id="input-lan-ip" list="lan-ip-list" type="text" placeholder="örn. 172.24.80.1" />
             </div>
           </div>
         </div>
@@ -110,7 +112,95 @@
       <div id="audit-results" class="rules-list"></div>
     </section>
 
-    <!-- TAB 2: DIFF & HARDEN PREVIEW -->
+    <!-- TAB 2: LIVE TOMCAT & DUAL NETWORK IFRAME -->
+    <section id="tab-live" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Canlı Apache Tomcat Kontrolü &amp; Çift Ağ Erişim Testi</h2>
+          <span id="live-tomcat-badge" class="status-pill offline">● Tomcat :8080 KAPALI</span>
+        </div>
+        <p class="hint">
+          Tek tıkla yerel Apache Tomcat servisini başlatın ve aynı anda hem <strong>Güvenli Ağ (127.0.0.1 &rarr; 200 OK)</strong>
+          hem de <strong>Yasaklı Yerel Ağ (172.x.x.x &rarr; 403 Access Denied)</strong> yanıtlarını aşağıdaki canlı önizleme pencerelerinde karşılaştırın.
+        </p>
+
+        <div class="live-controls-grid">
+          <div class="field">
+            <label for="live-tomcat-dir">Yerel Tomcat Dizini</label>
+            <input id="live-tomcat-dir" type="text" value="C:\xampp\tomcat" />
+          </div>
+          <div class="field">
+            <label for="live-port">HTTP Port</label>
+            <input id="live-port" type="number" value="8080" />
+          </div>
+          <div class="field">
+            <label for="live-lan-ip">Yasaklı Ağ IP Adresi (172.x / 192.168.x)</label>
+            <input id="live-lan-ip" list="lan-ip-list" type="text" value="172.24.80.1" />
+            <datalist id="lan-ip-list"></datalist>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-start-and-probe" class="btn btn-success">Tomcat'ı Başlat &amp; Canlı Test Et</button>
+          <button id="btn-live-probe" class="btn btn-primary">Canlı Çift Ağ Testini Yenile</button>
+          <button id="btn-stop-tomcat" class="btn btn-danger">Tomcat'ı Durdur</button>
+          <span id="live-status-msg" class="meta-text">Test için düğmeye tıklayın.</span>
+        </div>
+      </div>
+
+      <div class="dual-browser-grid">
+        <!-- LEFT FRAME: SAFE NETWORK (127.0.0.1) -->
+        <div class="browser-window browser-safe">
+          <div class="browser-bar">
+            <div class="browser-title">
+              <span class="profile-badge badge-pass">GÜVENLİ AĞ (LOCALHOST)</span>
+              <span id="safe-status-pill" class="status-tag badge-info">Bekleniyor</span>
+            </div>
+            <div class="browser-meta">
+              <span id="safe-latency" class="meta-text">—</span>
+              <a id="safe-open-link" class="ext-link" href="http://127.0.0.1:8080/manager/html" target="_blank" rel="noopener">Yeni Sekmede Aç &#8599;</a>
+            </div>
+          </div>
+          <div class="address-bar">
+            <span class="addr-lock safe-lock">&#128274;</span>
+            <code id="safe-url-text">http://127.0.0.1:8080/manager/html</code>
+            <span id="safe-server-hdr" class="hdr-pill">Server: —</span>
+          </div>
+          <iframe id="iframe-safe" class="live-iframe" sandbox="allow-same-origin" title="Güvenli Ağ Tomcat Önizleme"></iframe>
+        </div>
+
+        <!-- RIGHT FRAME: BLOCKED NETWORK (172.x.x.x) -->
+        <div class="browser-window browser-blocked">
+          <div class="browser-bar">
+            <div class="browser-title">
+              <span class="profile-badge badge-fail">YASAKLI AĞ (YEREL AĞ IP)</span>
+              <span id="blocked-status-pill" class="status-tag badge-info">Bekleniyor</span>
+            </div>
+            <div class="browser-meta">
+              <span id="blocked-latency" class="meta-text">—</span>
+              <a id="blocked-open-link" class="ext-link" href="http://172.24.80.1:8080/manager/html" target="_blank" rel="noopener">Yeni Sekmede Aç &#8599;</a>
+            </div>
+          </div>
+          <div class="address-bar">
+            <span class="addr-lock blocked-lock">&#9940;</span>
+            <code id="blocked-url-text">http://172.24.80.1:8080/manager/html</code>
+            <span id="blocked-server-hdr" class="hdr-pill">Server: —</span>
+          </div>
+          <iframe id="iframe-blocked" class="live-iframe" sandbox="allow-same-origin" title="Yasaklı Ağ Tomcat 403 Önizleme"></iframe>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Ek Canlı Güvenlik Doğrulamaları (404 &amp; Bilgi Sızıntısı)</h2>
+        </div>
+        <div id="live-extra-probes" class="extra-probes-grid">
+          <div class="extra-card"><span class="meta-text">Canlı test çalıştırıldığında /examples, /host-manager ve 404 hata gövdesi burada görünür.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DIFF & HARDEN PREVIEW -->
     <section id="tab-diff" class="tab-panel">
       <div class="card">
         <div class="section-head">
@@ -139,7 +229,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: LOGS & SIGMA -->
+    <!-- TAB 4: LOGS & SIGMA -->
     <section id="tab-logs" class="tab-panel">
       <div class="card">
         <div class="section-head">
@@ -167,14 +257,14 @@
       </div>
     </section>
 
-    <!-- TAB 4: UNIT TESTS -->
+    <!-- TAB 5: UNIT TESTS -->
     <section id="tab-tests" class="tab-panel">
       <div class="card">
         <div class="section-head">
           <h2>Otomatik Birim Testleri (unittest)</h2>
           <button id="btn-run-tests" class="btn btn-primary">Tüm Birim Testlerini Çalıştır</button>
         </div>
-        <p class="hint"><code>tests/</code> dizinindeki denetim, sıkılaştırma (geçici dizinde gerçek uygulama dahil) ve log analizi testlerini canlı çalıştırır.</p>
+        <p class="hint"><code>tests/</code> dizinindeki denetim, sıkılaştırma (geçici dizinde gerçek uygulama dahil), canlı ağ güvenliği ve log analizi testlerini canlı çalıştırır.</p>
         <div id="tests-summary" class="test-banner hidden"></div>
         <table class="data-table">
           <thead>
@@ -193,8 +283,10 @@
     </section>
   </main>
 
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
   <footer class="footer">
-    TomcatSec v1.0 &bull; Apache Tomcat Yönetim Paneli Güvenlik Denetimi Projesi &bull; Python 3 Standart Kütüphane (Çevrimdışı Çalışır)
+    TomcatSec v1.1 &bull; Apache Tomcat Yönetim Paneli Güvenlik Denetimi Projesi &bull; Python 3 Standart Kütüphane
   </footer>
 
   <script src="/static/app.js"></script>

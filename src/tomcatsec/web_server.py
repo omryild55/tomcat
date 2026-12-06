@@ -15,6 +15,7 @@ from .auditor import read_profile_files, run_audit
 from .hardener import preview_hardening
 from .log_analyzer import analyze_log_text, load_sigma_rules
 from .reporter import render_html, render_json, render_markdown
+from .tomcat_runner import detect_local_ipv4s, get_tomcat_status, run_live_dual_probe, start_tomcat, stop_tomcat
 
 
 class _CollectorResult(unittest.TestResult):
@@ -143,16 +144,28 @@ def create_server(workspace_root: Path, host: str = "127.0.0.1", port: int = 809
                 sample_log_path = data_dir / "sample_access.log"
                 self._send_json({
                     "app": "TomcatSec Web Konsolu",
-                    "version": "1.0.0",
+                    "version": "1.1.0",
                     "profiles": {
                         "before": str(configs_dir / "before"),
                         "after": str(configs_dir / "after"),
                     },
                     "local_tomcat_exists": xampp_path.exists(),
                     "default_tomcat_dir": str(xampp_path),
+                    "lan_ips": detect_local_ipv4s(),
+                    "tomcat_status": get_tomcat_status(xampp_path),
                     "sample_log": sample_log_path.read_text(encoding="utf-8", errors="replace") if sample_log_path.exists() else "",
                     "sigma_rules": load_sigma_rules(sigma_dir),
                 })
+                return
+
+            if path == "/api/tomcat/status":
+                qs = parse_qs(parsed.query)
+                t_dir = Path((qs.get("tomcat_dir") or [r"C:\xampp\tomcat"])[0])
+                try:
+                    t_port = int((qs.get("port") or ["8080"])[0])
+                except ValueError:
+                    t_port = 8080
+                self._send_json(get_tomcat_status(t_dir, port=t_port))
                 return
 
             if path == "/api/diff":
@@ -234,6 +247,37 @@ def create_server(workspace_root: Path, host: str = "127.0.0.1", port: int = 809
 
             if path == "/api/tests":
                 self._send_json(_run_unittest_suite(tests_dir))
+                return
+
+            if path == "/api/tomcat/start":
+                t_dir = Path((body.get("tomcat_dir") or r"C:\xampp\tomcat").strip())
+                try:
+                    t_port = int(body.get("port") or 8080)
+                except (TypeError, ValueError):
+                    t_port = 8080
+                self._send_json(start_tomcat(t_dir, port=t_port))
+                return
+
+            if path == "/api/tomcat/stop":
+                t_dir = Path((body.get("tomcat_dir") or r"C:\xampp\tomcat").strip())
+                try:
+                    t_port = int(body.get("port") or 8080)
+                except (TypeError, ValueError):
+                    t_port = 8080
+                self._send_json(stop_tomcat(t_dir, port=t_port))
+                return
+
+            if path == "/api/live-probe":
+                t_dir = Path((body.get("tomcat_dir") or r"C:\xampp\tomcat").strip())
+                p_host = (body.get("host") or "127.0.0.1").strip()
+                try:
+                    p_port = int(body.get("port") or 8080)
+                except (TypeError, ValueError):
+                    p_port = 8080
+                p_lan = (body.get("lan_ip") or "").strip() or None
+                use_auth = bool(body.get("use_auth", True))
+                res = run_live_dual_probe(t_dir, host=p_host, port=p_port, lan_ip=p_lan, use_auth=use_auth)
+                self._send_json(res, status=400 if "error" in res else 200)
                 return
 
             self._send_json({"error": f"Bilinmeyen POST uç noktası: {path}"}, status=HTTPStatus.NOT_FOUND)

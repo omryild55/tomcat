@@ -10,7 +10,7 @@ Bu depo dört ana bileşenden oluşur:
 1. **Yapılandırma Denetim Motoru (`src/tomcatsec/auditor.py`, `tomcat_audit.py`):** `conf/tomcat-users.xml`, `webapps/manager/META-INF/context.xml`, `conf/server.xml` ve `webapps/` dizinini `TC-01`–`TC-05` statik güvenlik kurallarıyla tarar; isteğe bağlı `--http-check` (`TC-06`) ile canlı HTTP `200 / 403 / 404` yanıtlarını, boş `Server` başlığını ve hata sayfası sızıntılarını doğrular.
 2. **Yedekli Sıkılaştırma ve Diff Motoru (`src/tomcatsec/hardener.py`):** Zafiyetli yapılandırmaları `dry-run` modunda analiz ederek tam sıkılaştırma planı üretir; uygulama modunda tarihli XML (`security-backup-*`) ve uygulama (`disabled-webapps-*`) yedeklerini oluşturarak en az yetki ve `localhost` kısıtlamasını otomatik uygular.
 3. **Erişim Logu Analizi ve Sigma Tespit Kuralları (`src/tomcatsec/log_analyzer.py`, `sigma/`):** Tomcat erişim kayıtlarını (`localhost_access_log`) ayrıştırarak `tomcat_mgr_login` kaba kuvvet denemelerini (`SIGMA-TOMCAT-001`), yerel ağdan `403` ile engellenen yetkisiz erişimleri (`SIGMA-TOMCAT-002`) ve `tomcat_mgr_upload` WAR dağıtım girişimlerini (`SIGMA-TOMCAT-003`) tespit eder.
-4. **Canlı Web Güvenlik Denetim Konsolu (`web_app.py`, `web/`, `start_web.bat`):** Python 3 standart kütüphanesi üzerinde sıfır dış bağımlılıkla çalışan yerel web arayüzünde (`http://127.0.0.1:8090`) etkileşimli güvenlik denetimi, yan yana Önce/Sonra XML karşılaştırması, log/Sigma analizi, canlı `unittest` koşumu ve HTML/JSON rapor indirme imkânı sunar.
+4. **Canlı Web Güvenlik Denetim Konsolu (`web_app.py`, `web/`, `src/tomcatsec/tomcat_runner.py`, `start_web.bat`):** Python 3 standart kütüphanesi üzerinde sıfır dış bağımlılıkla çalışan yerel web arayüzünde (`http://127.0.0.1:8090`) tek tıkla Tomcat başlatma/durdurma, **Güvenli Ağ (`127.0.0.1` → 200 OK) ve Yasaklı Ağ (`172.x.x.x` → 403 Access Denied) yan yana canlı `<iframe>` önizleme**, etkileşimli denetim, Önce/Sonra XML karşılaştırması, log/Sigma analizi, canlı `unittest` koşumu ve HTML/JSON rapor indirme imkânı sunar.
 
 📄 **Ayrıntılı Proje Raporu:** `Apache_Tomcat_Yonetim_Paneli_Guvenlik_Raporu.docx`
 
@@ -115,6 +115,7 @@ Tomcat_Yonetim_Paneli_Guvenligi/
 │   ├── hardener.py                                      # Yedekli dry-run / apply sıkılaştırma motoru
 │   ├── log_analyzer.py                                  # Tomcat access log saldırı tespit motoru
 │   ├── reporter.py                                      # JSON, Markdown ve HTML rapor üreticisi
+│   ├── tomcat_runner.py                                 # Yerel Tomcat başlat/durdur ve çift ağ canlı önizleme motoru
 │   └── web_server.py                                    # Yerel HTTP + REST API sunucusu
 ├── web/                                                 # Çevrimdışı tarayıcı arayüzü (index.html, style.css, app.js)
 ├── configs/
