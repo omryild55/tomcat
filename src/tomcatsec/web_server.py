@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import shutil
+import tempfile
 import time
 import unittest
 from http import HTTPStatus
@@ -12,7 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .auditor import read_profile_files, run_audit
-from .hardener import preview_hardening
+from .hardener import apply_hardening, preview_hardening
 from .log_analyzer import analyze_log_text, load_sigma_rules
 from .reporter import render_html, render_json, render_markdown
 from .tomcat_runner import detect_local_ipv4s, get_tomcat_status, run_live_dual_probe, start_tomcat, stop_tomcat
@@ -237,6 +239,29 @@ def create_server(workspace_root: Path, host: str = "127.0.0.1", port: int = 809
                 self._send_json(preview_hardening(target))
                 return
 
+            if path == "/api/harden-sandbox":
+                with tempfile.TemporaryDirectory(prefix="tomcatsec_sim_") as tmp:
+                    work_dir = Path(tmp) / "tomcat_live_sim"
+                    shutil.copytree(configs_dir / "before", work_dir)
+                    before_rep = run_audit(work_dir)
+                    applied = apply_hardening(work_dir, dry_run=False)
+                    after_rep = run_audit(work_dir)
+                    b_dir = Path(applied["backup_dir"])
+                    d_dir = Path(applied["disabled_webapps_dir"])
+                    backup_files = sorted(p.name for p in b_dir.iterdir()) if b_dir.exists() else []
+                    disabled_apps = sorted(p.name for p in d_dir.iterdir()) if d_dir.exists() else []
+                    self._send_json({
+                        "before_score": f"{before_rep['passed']}/{before_rep['total']}",
+                        "after_score": f"{after_rep['passed']}/{after_rep['total']}",
+                        "before_risk": before_rep["risk_level"],
+                        "after_risk": after_rep["risk_level"],
+                        "backup_files": backup_files,
+                        "disabled_apps": disabled_apps,
+                        "actions": applied.get("actions", []),
+                        "after_report": after_rep,
+                    })
+                return
+
             if path == "/api/logs":
                 log_text = body.get("log_text")
                 if log_text is None:
@@ -282,4 +307,7 @@ def create_server(workspace_root: Path, host: str = "127.0.0.1", port: int = 809
 
             self._send_json({"error": f"Bilinmeyen POST uç noktası: {path}"}, status=HTTPStatus.NOT_FOUND)
 
-    return ThreadingHTTPServer((host, port), Handler)
+    class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = True
+
+    return ReusableThreadingHTTPServer((host, port), Handler)

@@ -418,6 +418,21 @@ textarea { width: 100%; resize: vertical; }
 
 code { font-family: Consolas, monospace; color: var(--accent); }
 
+.live-console {
+  margin: 0;
+  padding: 14px;
+  background: #070b14;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: Consolas, "Cascadia Code", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
 .toast {
   position: fixed;
   right: 22px;

@@ -93,7 +93,22 @@ def get_tomcat_status(tomcat_dir: Path, host: str = "127.0.0.1", port: int = 808
     }
 
 
-def start_tomcat(tomcat_dir: Path, host: str = "127.0.0.1", port: int = 8080, wait_sec: float = 10.0) -> dict:
+def _detect_java_home(tomcat_dir: Path) -> str | None:
+    for env_key in ("JAVA_HOME", "JRE_HOME"):
+        val = os.environ.get(env_key)
+        if val and Path(val).exists():
+            return val
+    candidates = [tomcat_dir.parent / "jre", tomcat_dir.parent / "jdk"]
+    for base in (Path(r"C:\Program Files\Java"), Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\Program Files\Microsoft")):
+        if base.is_dir():
+            candidates.extend(sorted(base.iterdir(), reverse=True))
+    for cand in candidates:
+        if (cand / "bin" / "java.exe").is_file():
+            return str(cand)
+    return None
+
+
+def start_tomcat(tomcat_dir: Path, host: str = "127.0.0.1", port: int = 8080, wait_sec: float = 12.0) -> dict:
     if _is_port_open(host, port):
         return {
             "ok": True,
@@ -113,6 +128,12 @@ def start_tomcat(tomcat_dir: Path, host: str = "127.0.0.1", port: int = 8080, wa
 
     env = os.environ.copy()
     env.setdefault("CATALINA_HOME", str(tomcat_dir))
+    env.setdefault("CATALINA_BASE", str(tomcat_dir))
+    java_home = _detect_java_home(tomcat_dir)
+    if java_home:
+        env.setdefault("JAVA_HOME", java_home)
+        env.setdefault("JRE_HOME", java_home)
+
     creation_flags = 0
     if os.name == "nt":
         creation_flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -121,7 +142,7 @@ def start_tomcat(tomcat_dir: Path, host: str = "127.0.0.1", port: int = 8080, wa
     try:
         subprocess.Popen(
             ["cmd", "/c", str(start_script)],
-            cwd=str(start_script.parent),
+            cwd=str(script_parent := start_script.parent),
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -143,16 +164,17 @@ def start_tomcat(tomcat_dir: Path, host: str = "127.0.0.1", port: int = 8080, wa
                 "ok": True,
                 "running": True,
                 "elapsed_ms": elapsed,
-                "message": f"Apache Tomcat başarıyla başlatıldı ({elapsed} ms).",
+                "message": f"Apache Tomcat başarıyla başlatıldı ({elapsed} ms · {start_script.name}).",
             }
         time.sleep(0.4)
 
     elapsed = int(round((time.perf_counter() - t0) * 1000))
+    java_note = f"JAVA_HOME={java_home}" if java_home else "JAVA_HOME bulunamadı"
     return {
         "ok": False,
         "running": False,
         "elapsed_ms": elapsed,
-        "message": f"Tomcat başlatma komutu verildi ancak {int(wait_sec)} sn içinde port {port} açılmadı (XAMPP/Java ayarlarını kontrol edin).",
+        "message": f"Betik çalıştırıldı ({start_script}) ancak {int(wait_sec)} sn içinde port {port} açılmadı ({java_note}). XAMPP Control Panel'den de başlatıp tekrar test edebilirsiniz.",
     }
 
 

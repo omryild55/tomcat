@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import re
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -436,15 +437,30 @@ def run_audit(
     port: int = 8080,
     lan_ip: str | None = None,
 ) -> dict:
-    results = [
-        check_tc01_users_and_roles(base_dir),
-        check_tc02_remote_addr_valve(base_dir),
-        check_tc03_default_webapps(base_dir),
-        check_tc04_server_header_and_errors(base_dir),
-        check_tc05_lockout_realm(base_dir),
+    checks_to_run = [
+        lambda: check_tc01_users_and_roles(base_dir),
+        lambda: check_tc02_remote_addr_valve(base_dir),
+        lambda: check_tc03_default_webapps(base_dir),
+        lambda: check_tc04_server_header_and_errors(base_dir),
+        lambda: check_tc05_lockout_realm(base_dir),
     ]
     if http_check:
-        results.append(check_tc06_live_http(host, port, lan_ip))
+        checks_to_run.append(lambda: check_tc06_live_http(host, port, lan_ip))
+
+    results = []
+    trace = []
+    for fn in checks_to_run:
+        t0 = time.perf_counter()
+        chk = fn()
+        ms = round((time.perf_counter() - t0) * 1000, 1)
+        ts = datetime.datetime.now().strftime("%H:%M:%S")
+        results.append(chk)
+        trace.append({
+            "id": chk["id"],
+            "status": chk["status"],
+            "ms": ms,
+            "line": f"[{ts}] {chk['id']} ({ms} ms) -> {chk['status']} | {chk['detail']}",
+        })
 
     passed = sum(1 for r in results if r["status"] == "GEÇTİ")
     failed = sum(1 for r in results if r["status"] == "KALDI")
@@ -465,6 +481,7 @@ def run_audit(
         "total": total,
         "risk_level": risk,
         "checks": results,
+        "trace": trace,
     }
 
 

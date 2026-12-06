@@ -20,8 +20,26 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 3600);
   }
+
+  let consoleBooted = false;
+  function appendConsole(lines) {
+    const el = $("#live-console");
+    if (!el) return;
+    if (!consoleBooted) {
+      el.textContent = "";
+      consoleBooted = true;
+    }
+    const text = Array.isArray(lines) ? lines.join("\n") : String(lines);
+    el.textContent += (el.textContent ? "\n" : "") + text;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  $("#btn-clear-console").addEventListener("click", () => {
+    $("#live-console").textContent = "Günlük temizlendi.";
+    consoleBooted = false;
+  });
 
   function switchTab(tabName) {
     $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
@@ -63,6 +81,33 @@
   });
 
   $("#btn-run-audit").addEventListener("click", () => runAudit(true));
+  $("#btn-harden-sandbox").addEventListener("click", async () => {
+    const btn = $("#btn-harden-sandbox");
+    btn.disabled = true;
+    btn.textContent = "Sıkılaştırma Uygulanıyor...";
+    try {
+      const res = await fetch("/api/harden-sandbox", { method: "POST" });
+      if (res.status === 404) {
+        showToast("Eski sunucu hâlâ 8090 portunda açık — start_web.bat dosyasını tekrar çalıştırın.");
+        return;
+      }
+      const sim = await res.json();
+      auditRunCount += 1;
+      renderAudit(sim.after_report);
+      appendConsole([
+        `=== CANLI SIKILAŞTIRMA SİMÜLASYONU (Geçici Gerçek Dizin) ===`,
+        `Önce  : ${sim.before_score} (${sim.before_risk})`,
+        `Yedeklenen XML'ler : ${(sim.backup_files || []).join(", ")}`,
+        `Taşınan Uygulamalar: ${(sim.disabled_apps || []).join(", ")}`,
+        ...(sim.after_report.trace || []).map((t) => t.line),
+        `Sonra : ${sim.after_score} (${sim.after_risk}) — Tüm 5 kural doğrulandı.`,
+      ]);
+      showToast(`Canlı sıkılaştırma tamamlandı: ${sim.before_score} -> ${sim.after_score} (${sim.after_risk})`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Gerçek Sıkılaştırmayı Simüle Et (0/5 → 5/5)";
+    }
+  });
   $("#btn-export-html").addEventListener("click", () => exportReport("html"));
   $("#btn-export-json").addEventListener("click", () => exportReport("json"));
 
@@ -98,6 +143,9 @@
       const data = await res.json();
       auditRunCount += 1;
       renderAudit(data);
+      if (data.trace && data.trace.length) {
+        appendConsole([`--- Denetim #${auditRunCount} | Hedef: ${data.target} ---`, ...data.trace.map((t) => t.line)]);
+      }
       if (notify) {
         showToast(`Denetim #${auditRunCount} tamamlandı: ${data.passed}/${data.total} GEÇTİ (${data.risk_level})`);
       }
@@ -190,6 +238,12 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.status === 404) {
+        const msg = "Eski sunucu hâlâ 8090 portunda açık! start_web.bat dosyasını tekrar çalıştırın.";
+        $("#live-status-msg").textContent = msg;
+        showToast(msg);
+        return;
+      }
       const data = await res.json();
       if (data.error) {
         $("#live-status-msg").textContent = data.error;

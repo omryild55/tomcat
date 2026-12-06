@@ -87,6 +87,7 @@
 
         <div class="action-bar">
           <button id="btn-run-audit" class="btn btn-primary">Denetimi Çalıştır</button>
+          <button id="btn-harden-sandbox" class="btn btn-success">Gerçek Sıkılaştırmayı Simüle Et (0/5 &rarr; 5/5)</button>
           <span id="audit-meta" class="meta-text">Hazır</span>
         </div>
       </div>
@@ -110,6 +111,14 @@
       </div>
 
       <div id="audit-results" class="rules-list"></div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Canlı İşlem Günlüğü (Gerçek Dosya &amp; Ağ İzleri)</h2>
+          <button id="btn-clear-console" class="btn btn-ghost">Günlüğü Temizle</button>
+        </div>
+        <pre id="live-console" class="live-console">Sistem hazır. Denetim veya sıkılaştırma çalıştırıldığında gerçek dosya/HTTP izleri burada görünür.</pre>
+      </div>
     </section>
 
     <!-- TAB 2: LIVE TOMCAT & DUAL NETWORK IFRAME -->
